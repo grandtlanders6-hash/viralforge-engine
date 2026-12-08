@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ViralForge Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0e14;--panel:#171923;--panel2:#202331;--line:#303447;--muted:#a3a8b9;--purple:#9b7bff;--cyan:#65d8c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#241b3b 0,transparent 35%),var(--bg);font:15px Inter,system-ui,sans-serif;color:#f5f5fa}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px max(5vw,20px);border-bottom:1px solid var(--line);background:#11121bdc;position:sticky;top:0;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}.logo{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#4c39a8)}
+.pill{font-size:11px;padding:6px 10px;border:1px solid #3d745f;color:#8be0b6;border-radius:99px}
+main{max-width:1050px;margin:42px auto;padding:0 20px}.intro h1{font-size:clamp(30px,5vw,48px);margin:0 0 8px}.intro p{color:var(--muted);margin:0 0 28px}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}.card{background:linear-gradient(180deg,#1a1d29,#151721);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 50px #0003}
+label{display:block;font-weight:650;margin:16px 0 8px}textarea,input,select{width:100%;background:#10121b;color:#fff;border:1px solid #383d50;border-radius:10px;padding:13px;font:inherit;outline:none}textarea{min-height:125px;resize:vertical}textarea:focus,input:focus,select:focus{border-color:var(--purple)}
+.modes,.ratios{display:flex;gap:9px;flex-wrap:wrap}.choice{background:#222536;color:#d9dbea;border:1px solid #3a3e52;border-radius:10px;padding:10px 14px;cursor:pointer}.choice.active{border-color:var(--purple);background:#352951;color:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;align-items:center;gap:9px;color:#d5d8e4;margin:16px 0}.check input{width:auto}
+button.primary{width:100%;border:0;border-radius:11px;padding:15px;background:linear-gradient(90deg,#8058e8,#5d50d7);font-weight:800;color:white;font-size:15px;cursor:pointer;margin-top:18px}button:disabled{opacity:.5;cursor:wait}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.preview{min-height:390px;background:linear-gradient(155deg,#20253b,#171426 65%,#24344a);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;overflow:hidden}
+.preview:before{content:"";position:absolute;width:190px;height:190px;border:1px solid #a88aff77;border-radius:50%;top:12%;right:-35px;box-shadow:0 0 0 30px #a88aff10,0 0 0 60px #a88aff08}
+.preview-inner{position:relative}.preview h2{font-size:25px;line-height:1.2}.status{margin-top:14px;padding:12px;background:#11131c;border:1px solid var(--line);border-radius:10px;color:#c7cbe0;font-size:13px}
+video{width:100%;border-radius:12px;margin-top:12px;background:#05060a}.download{display:inline-block;color:#b9a5ff;margin-top:10px}
+footer{text-align:center;color:#747b91;padding:35px;font-size:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}main{margin-top:28px}.preview{min-height:250px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">✦</div>ViralForge</div><span class="pill">ENGINE 1.0 · BETA</span></header>
+<main>
+<div class="intro"><h1>Create something worth watching.</h1><p>Turn an idea into a short video. Start with the free motion-graphics engine.</p></div>
+<div class="layout">
+<section class="card">
+<strong>New video</strong>
+<label>Creation mode</label><div class="modes"><button class="choice active" data-mode="explainer">✦ Explainer</button><button class="choice" data-mode="cinematic">▣ Cinematic</button></div>
+<label for="prompt">Describe your video</label><textarea id="prompt" placeholder="Example: Explain how black holes form, using simple language and an exciting opening..."></textarea>
+<div class="row"><div><label for="ratio">Format</label><select id="ratio"><option value="9:16">9:16 · TikTok / Reels</option><option value="16:9">16:9 · YouTube</option><option value="1:1">1:1 · Square</option></select></div><div><label for="duration">Length</label><select id="duration"><option value="10">10 seconds</option><option value="20" selected>20 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></div></div>
+<label class="check"><input id="captions" type="checkbox" checked> Create subtitle file (SRT)</label>
+<button class="primary" id="generate">Generate video</button>
+<p class="note">This starter engine renders animated text-and-shape scenes. It does not yet generate photorealistic AI footage or spoken narration.</p>
+</section>
+<section class="card">
+<strong>Studio preview</strong><div class="preview" id="preview"><div class="preview-inner"><div style="font-size:35px">✧</div><h2>Your next video<br>starts here.</h2><p class="note">Your rendered video will appear in this panel.</p></div></div>
+<div class="status" id="status">Ready. Enter a prompt to begin.</div><div id="result"></div>
+</section></div></main>
+<footer>ViralForge Engine · First implementation · Built for experimentation</footer>
+<script>
+let mode="explainer";const statusEl=document.getElementById("status"),button=document.getElementById("generate");
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));}));
+async function poll(id){for(let i=0;i<180;i++){const r=await fetch(`/api/jobs/${id}`);const j=await r.json();statusEl.textContent=j.message||j.status;if(j.status==="completed"){document.getElementById("preview").innerHTML=`<video controls playsinline src="${j.video_url}"></video>`;document.getElementById("result").innerHTML=`<a class="download" href="${j.video_url}" download>⬇ Download MP4</a> · <a class="download" href="${j.captions_url}" download>Download captions</a><p class="note">${j.note||""}</p>`;button.disabled=false;button.textContent="Generate another";return;}if(j.status==="failed"){button.disabled=false;button.textContent="Try again";return;}await new Promise(r=>setTimeout(r,1200));}statusEl.textContent="Still processing. Refresh the job status later.";button.disabled=false;}
+button.addEventListener("click",async()=>{const prompt=document.getElementById("prompt").value.trim();if(prompt.length<8){statusEl.textContent="Please enter at least 8 characters.";return;}button.disabled=true;button.textContent="Rendering…";statusEl.textContent="Sending your request…";document.getElementById("result").innerHTML="";try{const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,video_type:mode,aspect_ratio:document.getElementById("ratio").value,duration_seconds:Number(document.getElementById("duration").value),captions:document.getElementById("captions").checked})});const data=await r.json();if(!r.ok)throw new Error(data.detail||"Request failed");await poll(data.job_id);}catch(e){statusEl.textContent="Error: "+e.message;button.disabled=false;button.textContent="Generate video";}});
+</script></body></html>
